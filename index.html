@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Jardín de Abigail 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ─── TOKENS ─── */
+  :root {
+    --rose-deep:    #E8547A;
+    --rose-mid:     #F7879E;
+    --rose-soft:    #FFB6C8;
+    --rose-pale:    #FFE4EC;
+    --rose-cream:   #FFF5F8;
+    --gold:         #F4C97C;
+    --gold-deep:    #D4A843;
+    --green-leaf:   #7BAF82;
+    --white:        #FFFFFF;
+    --text-dark:    #3A1A2A;
+    --text-mid:     #7A4A5A;
+    --text-soft:    #B07A8A;
+    --shadow:       rgba(232,84,122,0.18);
+    --radius:       18px;
+    --radius-sm:    10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--rose-cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── PETAL RAIN ─── */
+  #petals-container {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    top: -40px;
+    font-size: 18px;
+    animation: petalFall linear infinite;
+    opacity: 0.7;
+  }
+  @keyframes petalFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ─── SCREENS ─── */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 24px 20px 40px;
+    max-width: 480px;
+    margin: 0 auto;
+    flex-direction: column;
+    align-items: center;
+  }
+  .screen.active { display: flex; }
+
+  /* ─── WELCOME ─── */
+  #screen-welcome {
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+  }
+  .welcome-flower {
+    font-size: 72px;
+    animation: floatBob 3s ease-in-out infinite;
+  }
+  @keyframes floatBob {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+  .welcome-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--rose-deep);
+    line-height: 1.2;
+  }
+  .welcome-subtitle {
+    font-size: 1rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    max-width: 320px;
+  }
+  .welcome-heart-row {
+    font-size: 1.4rem;
+    letter-spacing: 6px;
+  }
+
+  /* ─── MAP ─── */
+  #screen-map { gap: 16px; }
+  .map-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--rose-deep);
+    text-align: center;
+    margin-top: 8px;
+  }
+  .map-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    text-align: center;
+  }
+  .map-path {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .map-path::before {
+    content: '';
+    position: absolute;
+    left: 38px;
+    top: 40px;
+    bottom: 40px;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--rose-soft), var(--rose-mid));
+    border-radius: 4px;
+  }
+  .map-stop {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 2px solid var(--rose-pale);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+  .map-stop.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
+  .map-stop.completed {
+    border-color: var(--green-leaf);
+    background: linear-gradient(135deg, #f0fff4, #e8f5ea);
+  }
+  .map-stop:not(.locked):not(.completed):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--shadow);
+  }
+  .stop-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose-soft), var(--rose-mid));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+  .map-stop.completed .stop-icon {
+    background: linear-gradient(135deg, #a8e6b0, #7BAF82);
+  }
+  .stop-info { flex: 1; }
+  .stop-name {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--text-dark);
+  }
+  .stop-prize {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    margin-top: 2px;
+  }
+  .map-stop.completed .stop-prize { color: var(--green-leaf); font-weight: 700; }
+  .stop-status { font-size: 1.3rem; }
+
+  /* ─── LEVEL ─── */
+  #screen-level { gap: 20px; }
+  .level-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-btn {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .level-title-block { flex: 1; }
+  .level-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--rose-deep);
+  }
+  .level-progress-text {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    height: 10px;
+    background: var(--rose-pale);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose-mid), var(--rose-deep));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  /* ─── EXERCISE CARD ─── */
+  .exercise-card {
+    width: 100%;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: 0 4px 20px var(--shadow);
+    border: 1.5px solid var(--rose-pale);
+  }
+  .exercise-type-badge {
+    display: inline-block;
+    background: var(--rose-pale);
+    color: var(--rose-deep);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .exercise-phrase {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--text-dark);
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  .exercise-instruction {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    margin-bottom: 20px;
+  }
+  .exercise-lang-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  /* WORD ORDER */
+  .word-bank {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 16px;
+  }
+  .word-chip {
+    background: var(--rose-pale);
+    color: var(--rose-deep);
+    border: 2px solid var(--rose-soft);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .word-chip:hover { background: var(--rose-soft); transform: scale(1.04); }
+  .word-chip.used { opacity: 0.3; cursor: not-allowed; }
+  .word-chip.slot-used {
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color: white;
+    border-color: var(--rose-deep);
+  }
+  .answer-slots {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    min-height: 44px;
+    background: var(--rose-cream);
+    border: 2px dashed var(--rose-soft);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .slot-word {
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color: white;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .slot-word:hover { opacity: 0.8; transform: scale(0.97); }
+  .slot-hint { font-size: 0.78rem; color: var(--text-soft); margin-top: 4px; }
+
+  /* MULTIPLE CHOICE */
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    width: 100%;
+    background: var(--rose-cream);
+    border: 2px solid var(--rose-pale);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--rose-mid);
+    background: var(--rose-pale);
+    transform: translateX(4px);
+  }
+  .choice-btn.correct {
+    background: #e8f5ea;
+    border-color: var(--green-leaf);
+    color: #2d6e35;
+  }
+  .choice-btn.wrong {
+    background: #fde8ec;
+    border-color: #e87a8a;
+    color: #8a2a3a;
+  }
+
+  /* TEXT INPUT */
+  .fill-blanks-container { display: flex; flex-direction: column; gap: 12px; }
+  .fill-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 0.92rem; line-height: 2;
+  }
+  .fill-word { font-weight: 600; color: var(--text-dark); }
+  .fill-input {
+    border: 2px solid var(--rose-soft);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    background: var(--rose-cream);
+    min-width: 90px;
+    max-width: 140px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .fill-input:focus { border-color: var(--rose-mid); }
+  .fill-input.correct { border-color: var(--green-leaf); background: #e8f5ea; color: #2d6e35; }
+  .fill-input.wrong   { border-color: #e87a8a; background: #fde8ec; }
+  .typed-input {
+    width: 100%;
+    border: 2px solid var(--rose-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    background: var(--rose-cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .typed-input:focus { border-color: var(--rose-mid); }
+
+  /* FEEDBACK */
+  .feedback-box {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: none;
+  }
+  .feedback-box.correct {
+    background: #e8f5ea;
+    color: #2d6e35;
+    border: 1.5px solid var(--green-leaf);
+    display: block;
+  }
+  .feedback-box.wrong {
+    background: #fde8ec;
+    color: #8a2a3a;
+    border: 1.5px solid #e87a8a;
+    display: block;
+  }
+  .feedback-answer { font-weight: 400; font-size: 0.84rem; margin-top: 4px; }
+
+  /* ─── BUTTONS ─── */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 36px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px var(--shadow);
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px var(--shadow); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    background: var(--white);
+    color: var(--rose-deep);
+    border: 2px solid var(--rose-soft);
+    border-radius: var(--radius);
+    padding: 14px 30px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--rose-mid); background: var(--rose-pale); }
+  .btn-full { width: 100%; }
+
+  /* ─── LEVEL COMPLETE ─── */
+  #screen-level-complete {
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+  }
+  .complete-emoji { font-size: 80px; animation: floatBob 2s ease-in-out infinite; }
+  .complete-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--rose-deep);
+  }
+  .prize-reveal {
+    background: linear-gradient(135deg, #fffbe8, #fff3c4);
+    border: 2px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(212,168,67,0.2);
+  }
+  .prize-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold-deep);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .prize-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--gold-deep);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .prize-desc {
+    font-size: 0.9rem;
+    color: #8a6a20;
+    line-height: 1.5;
+  }
+  .prize-instruction {
+    background: var(--rose-pale);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    color: var(--rose-deep);
+    font-weight: 700;
+    margin-top: 12px;
+    border: 1.5px dashed var(--rose-soft);
+  }
+
+  /* ─── GIFT CARD ─── */
+  .gift-card {
+    width: 100%;
+    background: linear-gradient(135deg, var(--rose-deep), #c23060);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    color: white;
+    box-shadow: 0 10px 40px rgba(232,84,122,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  .gift-card::before {
+    content: '🌸';
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.08;
+    right: -20px;
+    top: -20px;
+  }
+  .gift-card-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.8;
+    margin-bottom: 6px;
+  }
+  .gift-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .gift-card-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    margin: 8px 0;
+  }
+  .gift-card-valid {
+    font-size: 0.82rem;
+    opacity: 0.75;
+    margin-top: 8px;
+  }
+
+  .photo-instruction {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── FINAL SCREEN ─── */
+  #screen-final {
+    text-align: center;
+    gap: 20px;
+  }
+  .final-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--rose-deep);
+    line-height: 1.3;
+  }
+  .final-message {
+    font-size: 0.95rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    max-width: 340px;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+  .mini-card {
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    border-radius: var(--radius-sm);
+    padding: 16px 12px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 16px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .mini-card::after {
+    content: '🌸';
+    position: absolute;
+    font-size: 50px;
+    opacity: 0.08;
+    bottom: -8px;
+    right: -8px;
+  }
+  .mini-card:hover { transform: scale(1.03); box-shadow: 0 8px 24px var(--shadow); }
+  .mini-card-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .mini-card-label { font-size: 0.72rem; opacity: 0.8; }
+
+  .final-signature {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--text-soft);
+  }
+
+  /* ─── JOKER / COMODÍN ─── */
+  .joker-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--rose-pale);
+    border: 1.5px solid var(--rose-soft);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+  }
+  .joker-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-mid);
+  }
+  .joker-hearts {
+    display: flex;
+    gap: 4px;
+  }
+  .joker-heart {
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+    filter: none;
+  }
+  .joker-heart.used {
+    filter: grayscale(1);
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .joker-heart:not(.used):hover { transform: scale(1.25); }
+  .joker-reveal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(232,84,122,0.92);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    padding: 24px;
+    gap: 16px;
+    animation: overlayIn 0.3s ease;
+  }
+  @keyframes overlayIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .joker-reveal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .joker-reveal-answer {
+    background: rgba(255,255,255,0.2);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.5;
+    max-width: 320px;
+  }
+  .joker-reveal-timer {
+    font-size: 2rem;
+    font-weight: 800;
+  }
+  .joker-out-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(60,10,20,0.96);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    padding: 24px;
+    gap: 20px;
+  }
+  .joker-out-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--rose-soft);
+  }
+
+  /* ─── FLOATING HEARTS ─── */
+  .floating-heart {
+    position: fixed;
+    font-size: 20px;
+    pointer-events: none;
+    z-index: 999;
+    animation: heartRise 1.2s ease-out forwards;
+  }
+  @keyframes heartRise {
+    0%   { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120px) scale(1.5); opacity: 0; }
+  }
+
+  /* ─── CONFETTI ─── */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 998;
+    animation: confettiFall 2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ─── MISC ─── */
+  .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--rose-soft), var(--rose-deep));
+    border-radius: 4px;
+  }
+  .spacer { flex: 1; }
+  #reset-btn {
+    margin-top: 40px;
+    font-size: 0.75rem;
+    color: var(--text-soft);
+    background: none;
+    border: none;
+    cursor: pointer;
+    opacity: 0.4;
+    padding: 8px;
+  }
+  #reset-btn:hover { opacity: 0.8; }
+
+  @media (max-width: 360px) {
+    .welcome-title { font-size: 2rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PETAL RAIN -->
+<div id="petals-container"></div>
+
+<!-- ══════════════════════════════ SCREEN: WELCOME ══════════════════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-flower">🌸</div>
+  <h1 class="welcome-title">Mi Amada Abigail</h1>
+  <div class="divider"></div>
+  <p class="welcome-subtitle">
+    Hola mi amor, mi corazón de melón 🍈💕<br><br>
+    Preparé este juego especialmente para usted, porque sé que le gusta mucho jugar Duolingo, así que pensé que la mejor idea era hacerle un juego de idiomas con italiano e inglés.<br><br>
+    Si completa el juego obtendrá muy buenos premios 🎁✨
+  </p>
+  <div style="background:var(--rose-pale);border:2px solid var(--rose-soft);border-radius:var(--radius);padding:16px 18px;width:100%;text-align:left;font-size:0.88rem;color:var(--text-mid);line-height:1.7">
+    <div style="font-weight:800;color:var(--rose-deep);margin-bottom:8px;font-size:0.95rem">📋 Reglas del juego</div>
+    • Hay 4 niveles, cada uno en un lugar especial nuestro 🗺️<br>
+    • Cada nivel tiene 4 frases para traducir al inglés o italiano<br>
+    • Cada nivel completado = un premio sorpresa 🎁<br>
+    • Tienes <strong>5 comodines ♥</strong> para todo el juego — úsalos con cuidado<br>
+    • El comodín muestra la respuesta por 5 segundos<br>
+    • <strong style="color:var(--rose-deep)">⚠️ Si gastas los 5 comodines, el juego se reinicia y pierdes los premios obtenidos</strong><br>
+    • <strong style="color:var(--rose-deep)">🚫 Está prohibido hacer trampa usando traductor</strong>
+  </div>
+  <div class="welcome-heart-row">🌹 💕 🌸</div>
+  <button class="btn-primary" onclick="showMap()">¡Comenzar! 🌺</button>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: MAP ══════════════════════════════ -->
+<div id="screen-map" class="screen">
+  <h2 class="map-title">Nuestros Lugares 🗺️</h2>
+  <p class="map-subtitle">Recoge flores en cada lugar para descubrir tu premio</p>
+  <div class="map-path" id="map-stops"></div>
+  <button id="reset-btn" onclick="resetGame()">↺ Reiniciar juego</button>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: LEVEL ══════════════════════════════ -->
+<div id="screen-level" class="screen">
+  <div class="level-header">
+    <button class="back-btn" onclick="showMap()">←</button>
+    <div class="level-title-block">
+      <div class="level-name" id="level-name-display"></div>
+      <div class="level-progress-text" id="level-progress-text"></div>
+    </div>
+    <span id="level-icon-display" style="font-size:1.8rem"></span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+  <div class="joker-bar">
+    <div class="joker-label">💝 Comodines</div>
+    <div class="joker-hearts" id="joker-hearts-display"></div>
+  </div>
+  <div id="exercise-container" style="width:100%"></div>
+  <div id="feedback-area" class="feedback-box"></div>
+  <div id="level-action-area" style="width:100%"></div>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: LEVEL COMPLETE ══════════════════════════════ -->
+<div id="screen-level-complete" class="screen">
+  <div class="complete-emoji" id="complete-emoji">🎉</div>
+  <h2 class="complete-title" id="complete-title">¡Nivel completado!</h2>
+  <p style="color:var(--text-mid);font-size:0.95rem;line-height:1.6" id="complete-message"></p>
+  <div id="gift-card-display"></div>
+  <button class="btn-primary btn-full" id="continue-btn" onclick="continueFromComplete()">Continuar →</button>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: FINAL ══════════════════════════════ -->
+<div id="screen-final" class="screen">
+  <div style="font-size:64px;animation:floatBob 2s ease-in-out infinite">🌺</div>
+  <h2 class="final-title">¡Lo lograste mi amorcito! 💕<br><span style="font-size:1.3rem">Eres la mejor polola del universo</span></h2>
+  <div class="divider"></div>
+  <p class="final-message">
+    Recorriste todos nuestros lugares favoritos y demostraste lo inteligente y hermosa que eres.<br><br>
+    Aquí están todos tus premios — <strong>tómale foto a cada tarjeta y guárdalas en tu celular</strong> 📸
+  </p>
+  <div class="cards-grid" id="final-cards-grid"></div>
+  <p class="final-signature">
+    "Te amo mi vida preciosa, sé que disfrutarás mucho comprando cositas que te sirven y te gustan con este regalito, lo hice con mucho cariño y amor para usted, mi hermosa princesa.<br><br>
+    <strong style="font-size:1.05rem;color:var(--rose-deep)">TE AMO POR SIEMPRE</strong><br><br>
+    Atte. Tu Bernardito"
+  </p>
+  <div style="font-size:2rem;letter-spacing:8px">🌸🌹💕🌸🌹</div>
+</div>
+
+<script>
+const GIFT_CARDS = {
+  lvl0: { amount: "$10.000 CLP", color: "#E8547A" },
+  lvl1: { amount: "$15.000 CLP", color: "#C2377A" },
+  lvl2: { amount: "$25.000 CLP", color: "#9B3080" },
+  lvl3: { amount: "$50.000 CLP", color: "#6B2D7A" },
+};
+
+// ─── LEVELS DATA ───
+const LEVELS = [
+  {
+    id: 0,
+    name: "Chiloé",
+    icon: "🏝️",
+    theme: "Isla & Mar",
+    completeEmoji: "🐧",
+    completeTitle: "¡Chiloé desbloqueado!",
+    completeMsg: "Recuerdas cuando nos perdimos entre pingüinos y el mar... ese viaje lo llevaré siempre en el corazón 💙",
+    mechanic: "word-order",
+    lang: "IT",
+    langLabel: "Traduce al italiano 🇮🇹",
+    exercises: [
+      {
+        es: "Te regalé flores inflables y nos tomamos fotos en el corazón del muelle",
+        answer: "Ti ho regalato fiori gonfiabili e ci siamo fatti foto nel cuore del molo",
+        words: ["Ti","ho","regalato","fiori","gonfiabili","e","ci","siamo","fatti","foto","nel","cuore","del","molo"]
+      },
+      {
+        es: "Te hice asados y disfrutamos la cabaña juntos",
+        answer: "Ti ho fatto grigliate e abbiamo goduto la capanna insieme",
+        words: ["Ti","ho","fatto","grigliate","e","abbiamo","goduto","la","capanna","insieme"]
+      },
+      {
+        es: "Nos subimos a un bote y conocimos una isla de pingüinos",
+        answer: "Siamo saliti su una barca e abbiamo scoperto un'isola di pinguini",
+        words: ["Siamo","saliti","su","una","barca","e","abbiamo","scoperto","un'isola","di","pinguini"]
+      },
+      {
+        es: "Observamos aves y les pusimos voces chistosas",
+        answer: "Abbiamo osservato gli uccelli e abbiamo dato loro voci buffe",
+        words: ["Abbiamo","osservato","gli","uccelli","e","abbiamo","dato","loro","voci","buffe"]
+      }
+    ]
+  },
+  {
+    id: 1,
+    name: "Salto del Laja",
+    icon: "🌊",
+    theme: "Cascada & Naturaleza",
+    completeEmoji: "🌿",
+    completeTitle: "¡Salto del Laja!",
+    completeMsg: "La cascada, la manta, el árbol... ese día me enamoré aún más de ti 🍃",
+    mechanic: "multiple-choice",
+    lang: "EN",
+    langLabel: "Traduce al inglés 🇬🇧",
+    exercises: [
+      {
+        es: "Llevamos una manta y jugamos cartas",
+        correct: "We brought a blanket and played cards",
+        choices: ["We brought a blanket and played cards","We took a table and played games","We brought a jacket and read books"]
+      },
+      {
+        es: "Me subí a un árbol y me tomaste fotos",
+        correct: "I climbed a tree and you took photos of me",
+        choices: ["I sat under a tree and we took selfies","You climbed a tree and I took photos","I climbed a tree and you took photos of me"]
+      },
+      {
+        es: "Nos tomamos fotos con la cascada detrás de nosotros",
+        correct: "We took photos with the waterfall behind us",
+        choices: ["We took photos with the waterfall behind us","We watched the waterfall together","We took photos in front of the river"]
+      },
+      {
+        es: "Arrendamos una cabaña y estuvimos en la tinaja caliente",
+        correct: "We rented a cabin and spent time in the hot tub",
+        choices: ["We rented a cabin and cooked together","We rented a cabin and spent time in the hot tub","We borrowed a cabin near the falls"]
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "Fantasilandia",
+    icon: "🎢",
+    theme: "Juegos & Risas",
+    completeEmoji: "🎡",
+    completeTitle: "¡Fantasilandia!",
+    completeMsg: "Ver tu sonrisa en cada vuelta de la montaña rusa era mi juego favorito 🎠",
+    mechanic: "multiple-choice",
+    lang: "IT",
+    langLabel: "¿Cuál es la traducción al italiano? 🇮🇹",
+    exercises: [
+      {
+        es: "Me convenciste de comprar el pase anual y fue la mejor decisión",
+        correct: "Mi hai convinto a comprare l'abbonamento — è stata la migliore decisione",
+        choices: [
+          "Mi hai convinto a comprare l'abbonamento — è stata la migliore decisione",
+          "Mi hai regalato un biglietto e fu una bella idea",
+          "Abbiamo comprato insieme un biglietto per il parco"
+        ]
+      },
+      {
+        es: "Disfrutamos mucho todos los juegos",
+        correct: "Abbiamo goduto moltissimo tutti i giochi",
+        choices: [
+          "Siamo andati al parco e abbiamo visto le giostre",
+          "Abbiamo goduto moltissimo tutti i giochi",
+          "Ci siamo seduti e abbiamo mangiato insieme"
+        ]
+      },
+      {
+        es: "Lo que más amaba de ir era ver tu hermosa sonrisa",
+        correct: "Quello che amavo di più era vedere il tuo bellissimo sorriso",
+        choices: [
+          "Quello che amavo di più era vedere il tuo bellissimo sorriso",
+          "Mi piaceva molto guardare i fuochi d'artificio con te",
+          "La cosa più bella era camminare insieme nel parco"
+        ]
+      },
+      {
+        es: "Sentía que éramos dos niños jugando y riendo juntos",
+        correct: "Sentivo che eravamo due bambini che giocavano e ridevano insieme",
+        choices: [
+          "Pensavo che fossimo due adulti molto divertenti",
+          "Sentivo che eravamo due bambini che giocavano e ridevano insieme",
+          "Sembrava che fossimo in un film romantico insieme"
+        ]
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: "El Cine",
+    icon: "🎬",
+    theme: "Películas & Amor",
+    completeEmoji: "🎭",
+    completeTitle: "¡Última flor recogida!",
+    completeMsg: "El mojito, las pausas, tus comentarios de voz... ninguna película es tan buena como estar a tu lado 🍿",
+    mechanic: "fill-blanks",
+    lang: "EN",
+    langLabel: "Completa en inglés 🇬🇧",
+    exercises: [
+      {
+        template: "We made a ___ mojito and drank it at the ___",
+        blanks: ["giant","cinema"],
+        display: "Preparamos mojito gigante y lo tomamos en el cine"
+      },
+      {
+        template: "My ___ movie will always be our ___ story",
+        blanks: ["favorite","love"],
+        display: "Mi película favorita siempre será nuestra historia de amor"
+      },
+      {
+        template: "I love ___ movies with ___",
+        blanks: ["watching","you"],
+        display: "Me encanta ver películas contigo"
+      },
+      {
+        template: "I learned to watch movies with ___ and ___ comments with you",
+        blanks: ["pauses","voice"],
+        display: "Aprendí a ver películas con pausas y comentarios de voz contigo"
+      }
+    ]
+  }
+];
+
+// ─── STATE ───
+let state = {
+  completedLevels: [],
+  currentLevel: null,
+  currentExercise: 0,
+  currentWordAnswer: [],
+  answered: false,
+  jokerCount: 5,
+};
+
+const TOTAL_JOKERS = 5;
+
+function saveState() {
+  localStorage.setItem('abigail_garden', JSON.stringify(state));
+}
+function loadState() {
+  const s = localStorage.getItem('abigail_garden');
+  if (s) {
+    const loaded = JSON.parse(s);
+    state.completedLevels = loaded.completedLevels || [];
+    state.jokerCount = (loaded.jokerCount !== undefined) ? loaded.jokerCount : TOTAL_JOKERS;
+  }
+}
+
+// ─── AUDIO ───
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+}
+function playTone(freqs, dur = 0.12, type = 'sine', vol = 0.18) {
+  ensureAudio();
+  freqs.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    const t = audioCtx.currentTime + i * dur;
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.9);
+    osc.start(t); osc.stop(t + dur);
+  });
+}
+function soundCorrect()  { playTone([523,659,784], 0.1); }
+function soundWrong()    { playTone([350,300], 0.15); }
+function soundLevelUp()  { playTone([523,587,659,784,880], 0.13); }
+function soundFinal()    { playTone([523,659,784,880,1047,1175,1319,1568], 0.11); }
+
+// ─── PETALS ───
+function initPetals() {
+  const c = document.getElementById('petals-container');
+  const emojis = ['🌸','🌹','🌺','💕','🌼'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (5 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.fontSize = (14 + Math.random() * 14) + 'px';
+    c.appendChild(p);
+  }
+}
+
+// ─── FLOATING HEARTS ───
+function spawnHearts(x, y, count = 5) {
+  for (let i = 0; i < count; i++) {
+    const h = document.createElement('div');
+    h.className = 'floating-heart';
+    h.textContent = ['💕','🌸','✨','💖','🌹'][Math.floor(Math.random()*5)];
+    h.style.left = (x + (Math.random()-0.5)*80) + 'px';
+    h.style.top  = (y + (Math.random()-0.5)*40) + 'px';
+    h.style.animationDelay = (Math.random()*0.3) + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1400);
+  }
+}
+
+// ─── CONFETTI ───
+function spawnConfetti(count = 40) {
+  const colors = ['#FFB6C8','#F7879E','#E8547A','#F4C97C','#7BAF82','#fff','#FF85A1'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.top = '-10px';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random()*1.5) + 's';
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    c.style.width = (6 + Math.random()*10) + 'px';
+    c.style.height = (6 + Math.random()*10) + 'px';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
+
+// ─── SCREENS ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showMap() {
+  renderMap();
+  showScreen('screen-map');
+}
+
+function renderMap() {
+  const container = document.getElementById('map-stops');
+  container.innerHTML = '';
+  LEVELS.forEach((lvl, i) => {
+    const completed = state.completedLevels.includes(i);
+    const locked    = i > 0 && !state.completedLevels.includes(i - 1);
+    const card = document.createElement('div');
+    card.className = 'map-stop' + (locked ? ' locked' : '') + (completed ? ' completed' : '');
+    const gc = GIFT_CARDS['lvl' + i];
+    card.innerHTML = `
+      <div class="stop-icon">${lvl.icon}</div>
+      <div class="stop-info">
+        <div class="stop-name">${lvl.name}</div>
+        <div class="stop-prize">${completed ? '✅ Carrito de compras ' + gc.amount : '🎁 Premio Sorpresa ' + (i+1)}</div>
+      </div>
+      <div class="stop-status">${completed ? '✅' : locked ? '🔒' : '▶️'}</div>
+    `;
+    if (!locked && !completed) {
+      card.addEventListener('click', () => startLevel(i));
+    } else if (completed) {
+      card.addEventListener('click', () => showPrizeAgain(i));
+    }
+    container.appendChild(card);
+
+    if (i < LEVELS.length - 1) {
+      const spacer = document.createElement('div');
+      spacer.style.height = '12px';
+      container.appendChild(spacer);
+    }
+  });
+}
+
+// ─── LEVEL ───
+function startLevel(levelIndex) {
+  state.currentLevel    = levelIndex;
+  state.currentExercise = 0;
+  state.answered        = false;
+  const lvl = LEVELS[levelIndex];
+  document.getElementById('level-name-display').textContent  = lvl.name;
+  document.getElementById('level-icon-display').textContent  = lvl.icon;
+  showScreen('screen-level');
+  renderExercise();
+}
+
+function renderJokers() {
+  const el = document.getElementById('joker-hearts-display');
+  if (!el) return;
+  el.innerHTML = '';
+  for (let i = 0; i < TOTAL_JOKERS; i++) {
+    const h = document.createElement('span');
+    h.className = 'joker-heart' + (i >= state.jokerCount ? ' used' : '');
+    h.textContent = '♥';
+    h.title = i < state.jokerCount ? 'Usar comodín — ver respuesta 5 seg' : 'Comodín usado';
+    if (i < state.jokerCount) h.onclick = () => useJoker();
+    el.appendChild(h);
+  }
+}
+
+function useJoker() {
+  if (state.answered || state.jokerCount <= 0) return;
+  state.jokerCount--;
+  saveState();
+  renderJokers();
+
+  const lvl = LEVELS[state.currentLevel];
+  const ex  = lvl.exercises[state.currentExercise];
+  let answerText = '';
+  if (ex.answer)   answerText = ex.answer;
+  else if (ex.correct) answerText = ex.correct;
+  else if (ex.blanks)  answerText = ex.template.replace(/___/g, () => ex.blanks.shift ? ex.blanks[0] : '…');
+
+  // show overlay with countdown
+  const overlay = document.createElement('div');
+  overlay.className = 'joker-reveal-overlay';
+  let secs = 5;
+  overlay.innerHTML = `
+    <div class="joker-reveal-title">♥ Comodín activado</div>
+    <div style="font-size:0.85rem;opacity:0.85">La respuesta correcta es:</div>
+    <div class="joker-reveal-answer">${answerText}</div>
+    <div class="joker-reveal-timer" id="joker-countdown">${secs}</div>
+    <div style="font-size:0.78rem;opacity:0.7">La pantalla se cerrará automáticamente</div>
+  `;
+  document.body.appendChild(overlay);
+  playTone([440, 554, 659], 0.15);
+
+  const tick = setInterval(() => {
+    secs--;
+    const cd = document.getElementById('joker-countdown');
+    if (cd) cd.textContent = secs;
+    if (secs <= 0) {
+      clearInterval(tick);
+      overlay.remove();
+      // If jokers exhausted, trigger game over
+      if (state.jokerCount === 0) {
+        setTimeout(() => showJokerGameOver(), 300);
+      }
+    }
+  }, 1000);
+}
+
+function showJokerGameOver() {
+  const overlay = document.createElement('div');
+  overlay.className = 'joker-out-overlay';
+  overlay.innerHTML = `
+    <div style="font-size:60px">💔</div>
+    <div class="joker-out-title">¡Se acabaron los comodines!</div>
+    <p style="font-size:0.92rem;line-height:1.6;max-width:300px;opacity:0.85">
+      Usaste los 5 comodines... el juego se reiniciará y perderás los premios obtenidos.<br><br>
+      ¡Pero puedes volver a intentarlo! 💪🌸
+    </p>
+    <button class="btn-primary" onclick="hardResetGame()">Reiniciar juego</button>
+  `;
+  document.body.appendChild(overlay);
+  soundWrong();
+}
+
+function hardResetGame() {
+  document.querySelectorAll('.joker-out-overlay').forEach(e => e.remove());
+  state.completedLevels = [];
+  state.currentLevel    = null;
+  state.currentExercise = 0;
+  state.jokerCount      = TOTAL_JOKERS;
+  saveState();
+  showScreen('screen-welcome');
+}
+
+function renderExercise() {
+  const lvl = LEVELS[state.currentLevel];
+  const ex  = lvl.exercises[state.currentExercise];
+  const total = lvl.exercises.length;
+  const current = state.currentExercise + 1;
+
+  document.getElementById('level-progress-text').textContent = `Frase ${current} de ${total}`;
+  document.getElementById('progress-bar').style.width = ((current - 1) / total * 100) + '%';
+  renderJokers();
+
+  const fb = document.getElementById('feedback-area');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+
+  const action = document.getElementById('level-action-area');
+  action.innerHTML = '';
+  state.answered = false;
+
+  const container = document.getElementById('exercise-container');
+
+  if (lvl.mechanic === 'word-order') renderWordOrder(container, lvl, ex, action, fb);
+  else if (lvl.mechanic === 'multiple-choice') renderMultipleChoice(container, lvl, ex, action, fb);
+  else if (lvl.mechanic === 'type-translation') renderTypeTranslation(container, lvl, ex, action, fb);
+  else if (lvl.mechanic === 'fill-blanks') renderFillBlanks(container, lvl, ex, action, fb);
+}
+
+// ── WORD ORDER ──
+function renderWordOrder(container, lvl, ex, action, fb) {
+  state.currentWordAnswer = [];
+  const shuffled = [...ex.words].sort(() => Math.random() - 0.5);
+
+  container.innerHTML = `
+    <div class="exercise-card">
+      <div class="exercise-type-badge">Ordena las palabras</div>
+      <div class="exercise-lang-badge">${lvl.langLabel}</div>
+      <div class="exercise-phrase">"${ex.es}"</div>
+      <div class="exercise-instruction">Toca las palabras en el orden correcto ↓</div>
+      <div class="answer-slots" id="answer-slots">
+        <span class="slot-hint">Aquí aparecerán tus palabras...</span>
+      </div>
+      <div class="word-bank" id="word-bank">
+        ${shuffled.map((w, i) => `<div class="word-chip" data-word="${w}" data-idx="${i}" onclick="addWord(this)">${w}</div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  action.innerHTML = `
+    <div style="display:flex;gap:10px;width:100%">
+      <button class="btn-secondary" style="flex:1" onclick="clearWordOrder()">↺ Borrar</button>
+      <button class="btn-primary" style="flex:2" onclick="checkWordOrder('${escapeQ(ex.answer)}')">Verificar ✓</button>
+    </div>
+  `;
+}
+
+function escapeQ(s) { return s.replace(/'/g, "\\'"); }
+
+function addWord(chip) {
+  if (chip.classList.contains('used') || state.answered) return;
+  chip.classList.add('used');
+  state.currentWordAnswer.push({ word: chip.dataset.word, chipEl: chip });
+  const slots = document.getElementById('answer-slots');
+  if (slots.querySelector('.slot-hint')) slots.innerHTML = '';
+  const slot = document.createElement('div');
+  slot.className = 'slot-word';
+  slot.textContent = chip.dataset.word;
+  const idx = state.currentWordAnswer.length - 1;
+  slot.onclick = () => removeSlotWord(idx);
+  state.currentWordAnswer[idx].slotEl = slot;
+  slots.appendChild(slot);
+  ensureAudio(); playTone([440], 0.06);
+}
+
+function removeSlotWord(idx) {
+  if (state.answered) return;
+  const item = state.currentWordAnswer[idx];
+  if (!item) return;
+  item.chipEl.classList.remove('used');
+  item.slotEl.remove();
+  state.currentWordAnswer.splice(idx, 1);
+  // re-assign click handlers
+  const slots = document.getElementById('answer-slots');
+  Array.from(slots.children).forEach((el, i) => {
+    state.currentWordAnswer[i].slotEl = el;
+    el.onclick = () => removeSlotWord(i);
+  });
+  if (state.currentWordAnswer.length === 0) {
+    slots.innerHTML = '<span class="slot-hint">Aquí aparecerán tus palabras...</span>';
+  }
+}
+
+function clearWordOrder() {
+  state.currentWordAnswer.forEach(item => item.chipEl.classList.remove('used'));
+  state.currentWordAnswer = [];
+  const slots = document.getElementById('answer-slots');
+  slots.innerHTML = '<span class="slot-hint">Aquí aparecerán tus palabras...</span>';
+}
+
+function checkWordOrder(correctAnswer) {
+  if (state.answered) return;
+  const given = state.currentWordAnswer.map(i => i.word).join(' ');
+  evaluateAnswer(given, correctAnswer, null);
+}
+
+// ── MULTIPLE CHOICE ──
+function renderMultipleChoice(container, lvl, ex, action, fb) {
+  const shuffledChoices = [...ex.choices].sort(() => Math.random() - 0.5);
+  container.innerHTML = `
+    <div class="exercise-card">
+      <div class="exercise-type-badge">Elige la traducción correcta</div>
+      <div class="exercise-lang-badge">${lvl.langLabel}</div>
+      <div class="exercise-phrase">"${ex.es}"</div>
+      <div class="exercise-instruction">Selecciona la traducción correcta</div>
+      <div class="choices-list">
+        ${shuffledChoices.map(c =>
+          `<button class="choice-btn" onclick="checkChoice(this,'${escapeQ(c)}','${escapeQ(ex.correct)}')">${c}</button>`
+        ).join('')}
+      </div>
+    </div>
+  `;
+  action.innerHTML = '';
+}
+
+function checkChoice(btn, chosen, correct) {
+  if (state.answered) return;
+  state.answered = true;
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    showFeedback(true, '', correct);
+    soundCorrect();
+    spawnHearts(btn.getBoundingClientRect().left + 60, btn.getBoundingClientRect().top, 6);
+    setTimeout(() => nextExercise(), 1600);
+  } else {
+    btn.classList.add('wrong');
+    showFeedback(false, chosen, correct);
+    soundWrong();
+    setTimeout(() => {
+      state.answered = false;
+      document.querySelectorAll('.choice-btn').forEach(b => {
+        b.classList.remove('wrong','correct');
+        b.disabled = false;
+      });
+      document.getElementById('feedback-area').className = 'feedback-box';
+      document.getElementById('feedback-area').innerHTML = '';
+    }, 1800);
+  }
+}
+
+// ── TYPE TRANSLATION ──
+function renderTypeTranslation(container, lvl, ex, action, fb) {
+  container.innerHTML = `
+    <div class="exercise-card">
+      <div class="exercise-type-badge">Escribe la traducción</div>
+      <div class="exercise-lang-badge">${lvl.langLabel}</div>
+      <div class="exercise-phrase">"${ex.es}"</div>
+      <div class="exercise-instruction">No te preocupes por tildes exactas ✨</div>
+      <textarea class="typed-input" id="typed-answer" rows="3" placeholder="Escribe aquí..."></textarea>
+    </div>
+  `;
+  action.innerHTML = `<button class="btn-primary btn-full" onclick="checkTyped()">Verificar ✓</button>`;
+  document.getElementById('typed-answer').focus();
+}
+
+function checkTyped() {
+  if (state.answered) return;
+  const lvl = LEVELS[state.currentLevel];
+  const ex  = lvl.exercises[state.currentExercise];
+  const given = document.getElementById('typed-answer').value.trim().toLowerCase();
+  const normalize = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g,'').trim();
+  const normGiven = normalize(given);
+  const hits = ex.keywords.filter(k => normGiven.includes(normalize(k)));
+  const pass = hits.length >= Math.ceil(ex.keywords.length * 0.6);
+  evaluateAnswer(given, ex.answer, pass, ex.answer);
+}
+
+// ── FILL BLANKS ──
+function renderFillBlanks(container, lvl, ex, action, fb) {
+  const parts = ex.template.split('___');
+  let html = '<div class="fill-blanks-container"><div class="fill-row">';
+  parts.forEach((part, i) => {
+    html += `<span class="fill-word">${part}</span>`;
+    if (i < ex.blanks.length) {
+      html += `<input class="fill-input" id="blank-${i}" placeholder="..." style="width:${ex.blanks[i].length * 12 + 40}px" />`;
+    }
+  });
+  html += '</div></div>';
+
+  container.innerHTML = `
+    <div class="exercise-card">
+      <div class="exercise-type-badge">Completa los espacios</div>
+      <div class="exercise-lang-badge">${lvl.langLabel}</div>
+      <div class="exercise-phrase">"${ex.display}"</div>
+      <div class="exercise-instruction">Escribe las palabras que faltan en inglés</div>
+      ${html}
+    </div>
+  `;
+  action.innerHTML = `<button class="btn-primary btn-full" onclick="checkFillBlanks()">Verificar ✓</button>`;
+  document.getElementById('blank-0')?.focus();
+}
+
+function checkFillBlanks() {
+  if (state.answered) return;
+  const lvl = LEVELS[state.currentLevel];
+  const ex  = lvl.exercises[state.currentExercise];
+  const normalize = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g,'').trim();
+  let allCorrect = true;
+  ex.blanks.forEach((blank, i) => {
+    const input = document.getElementById('blank-' + i);
+    const given = normalize(input.value.trim());
+    const expected = normalize(blank);
+    if (given === expected || expected.includes(given) || given.includes(expected)) {
+      input.classList.add('correct');
+    } else {
+      input.classList.add('wrong');
+      input.value = blank; // show answer
+      allCorrect = false;
+    }
+  });
+  const fullSentence = ex.template.replace(/___/g, (_, i) => ex.blanks[i] || '');
+  evaluateAnswer(allCorrect ? 'correct' : 'wrong', fullSentence, allCorrect);
+}
+
+// ── EVALUATE & FEEDBACK ──
+function evaluateAnswer(given, correct, forcePass, showAnswer) {
+  if (state.answered && forcePass === undefined) return;
+  state.answered = true;
+
+  const normalize = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g,'').trim();
+  let pass;
+  if (forcePass !== null && forcePass !== undefined) {
+    pass = forcePass;
+  } else {
+    pass = normalize(given) === normalize(correct);
+  }
+
+  if (pass) {
+    soundCorrect();
+    showFeedback(true, given, showAnswer || correct);
+    const rect = document.getElementById('exercise-container').getBoundingClientRect();
+    spawnHearts(rect.left + rect.width/2, rect.top + rect.height/2, 7);
+    setTimeout(() => nextExercise(), 1800);
+  } else {
+    soundWrong();
+    showFeedback(false, given, showAnswer || correct);
+    const action = document.getElementById('level-action-area');
+    action.innerHTML = `<button class="btn-primary btn-full" onclick="retryExercise()">Intentar de nuevo 💪</button>`;
+  }
+}
+
+function showFeedback(correct, given, answer) {
+  const fb = document.getElementById('feedback-area');
+  if (correct) {
+    const msgs = ["¡Perfecto! 🌸","¡Muy bien! 💕","¡Excelente! 🌺","¡Lo sabías! ✨","¡Genial, amor! 🌹"];
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = msgs[Math.floor(Math.random()*msgs.length)];
+  } else {
+    fb.className = 'feedback-box wrong';
+    const jokersLeft = state.jokerCount;
+    const jokerHint = jokersLeft > 0
+      ? `<div class="feedback-answer">¿Necesitas ayuda? Usa un comodín ♥ (te quedan ${jokersLeft})</div>`
+      : `<div class="feedback-answer">Ya no tienes comodines — ¡inténtalo de nuevo! 💪</div>`;
+    fb.innerHTML = `¡Casi! Inténtalo de nuevo 💪${jokerHint}`;
+  }
+}
+
+function retryExercise() {
+  state.answered = false;
+  renderExercise();
+}
+
+function nextExercise() {
+  const lvl = LEVELS[state.currentLevel];
+  state.currentExercise++;
+  if (state.currentExercise >= lvl.exercises.length) {
+    completeLevel();
+  } else {
+    renderExercise();
+  }
+}
+
+// ─── LEVEL COMPLETE ───
+function completeLevel() {
+  const levelIdx = state.currentLevel;
+  if (!state.completedLevels.includes(levelIdx)) {
+    state.completedLevels.push(levelIdx);
+    saveState();
+  }
+
+  const lvl = LEVELS[levelIdx];
+  const gc  = GIFT_CARDS['lvl' + levelIdx];
+
+  soundLevelUp();
+  spawnConfetti(60);
+
+  document.getElementById('complete-emoji').textContent  = lvl.completeEmoji;
+  document.getElementById('complete-title').textContent  = lvl.completeTitle;
+  document.getElementById('complete-message').textContent = lvl.completeMsg;
+  document.getElementById('gift-card-display').innerHTML = renderGiftCard(gc, lvl);
+
+  const allDone = state.completedLevels.length >= LEVELS.length;
+  const btn = document.getElementById('continue-btn');
+  btn.textContent = allDone ? 'Ver todos mis premios 🌺' : 'Continuar al mapa →';
+
+  showScreen('screen-level-complete');
+}
+
+function renderGiftCard(gc, lvl) {
+  return `
+    <div class="gift-card" style="background:linear-gradient(135deg,${gc.color},${gc.color}cc);">
+      <div class="gift-card-label">🌸 Gift Card — Carrito de Compras</div>
+      <div class="gift-card-name">Abigail ♥</div>
+      <div class="gift-card-amount">${gc.amount}</div>
+      <div class="gift-card-valid">Válida para cualquier plataforma de compras online</div>
+      <div class="photo-instruction">
+        📸 <span>¡Toma una foto de pantalla y guárdala en tu celular ahora!</span>
+      </div>
+    </div>
+  `;
+}
+
+
+
+function continueFromComplete() {
+  if (state.completedLevels.length >= LEVELS.length) {
+    showFinalScreen();
+  } else {
+    showMap();
+  }
+}
+
+function showPrizeAgain(levelIdx) {
+  const lvl = LEVELS[levelIdx];
+  const gc  = GIFT_CARDS['lvl' + levelIdx];
+  document.getElementById('complete-emoji').textContent   = lvl.completeEmoji;
+  document.getElementById('complete-title').textContent   = '🎁 Tu premio de ' + lvl.name;
+  document.getElementById('complete-message').textContent = lvl.completeMsg;
+  document.getElementById('gift-card-display').innerHTML  = renderGiftCard(gc, lvl);
+  const allDone = state.completedLevels.length >= LEVELS.length;
+  const btn = document.getElementById('continue-btn');
+  btn.textContent = allDone ? 'Ver todos mis premios 🌺' : 'Volver al mapa ←';
+  showScreen('screen-level-complete');
+}
+
+// ─── FINAL ───
+function showFinalScreen() {
+  soundFinal();
+  spawnConfetti(80);
+
+  const grid = document.getElementById('final-cards-grid');
+  grid.innerHTML = LEVELS.map((lvl, i) => {
+    const gc = GIFT_CARDS['lvl' + i];
+    return `
+      <div class="mini-card">
+        <div class="mini-card-label">${lvl.name} ${lvl.icon}</div>
+        <div class="mini-card-amount">${gc.amount}</div>
+        <div style="font-size:0.72rem;margin-top:6px;opacity:0.85">Carrito de compras 🛒</div>
+      </div>
+    `;
+  }).join('');
+
+  setTimeout(() => spawnConfetti(60), 800);
+  showScreen('screen-final');
+}
+
+// ─── RESET ───
+function resetGame() {
+  if (confirm('¿Reiniciar el juego desde el principio? Perderás todos los premios y comodines.')) {
+    state.completedLevels = [];
+    state.currentLevel    = null;
+    state.currentExercise = 0;
+    state.jokerCount      = TOTAL_JOKERS;
+    saveState();
+    showScreen('screen-welcome');
+  }
+}
+
+// ─── INIT ───
+loadState();
+initPetals();
+</script>
+</body>
+</html>
